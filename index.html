@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FCD34D">
+    <title>Dashboard Boss - Les Délices de Capoue</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: none;
+        }
+        :root {
+            --primary-color: #F59E0B;
+            --secondary-color: #DC2626;
+            --accent-color: #FCD34D;
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --text-color: #1F2937;
+        }
+        body {
+            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.5;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px 16px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--secondary-color);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 1.1rem;
+            color: #374151;
+            font-weight: 600;
+        }
+        .search-section {
+            background: white;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            border: 2px solid rgba(252, 211, 77, 0.3);
+        }
+        .search-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .date-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .date-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .date-input-group label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+        .date-input {
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: #F9FAFB;
+            color: #1F2937;
+            transition: all 0.2s ease;
+        }
+        .date-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+            background: white;
+        }
+        .search-btn {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--secondary-color), #B91C1C);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+        }
+        .search-btn:active {
+            transform: translateY(0);
+        }
+        .results-container {
+            display: none;
+        }
+        .production-card {
+            background: white;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            border: 2px solid rgba(252, 211, 77, 0.3);
+            animation: fadeIn 0.5s ease-out;
+        }
+        .production-header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            margin: -24px -24px 24px -24px;
+            padding: 20px 24px 16px 24px;
+            border-radius: 16px 16px 0 0;
+        }
+        .company-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #DC2626, #B91C1C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .production-title {
+            font-size: 1.2rem;
+            color: var(--success-color);
+            font-weight: 700;
+        }
+        .section {
+            margin-bottom: 24px;
+            padding: 18px;
+            border-radius: 14px;
+            border-left: 4px solid var(--primary-color);
+            background: #F9FAFB;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+        }
+        .section h3 {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #FDE68A;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .info-item {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .info-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6B7280;
+            margin-bottom: 8px;
+        }
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+        .time-metrics {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));
+            border: 1px solid var(--info-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .metric-item:last-child {
+            border-bottom: none;
+        }
+        .metric-label {
+            font-weight: 600;
+            color: #374151;
+        }
+        .metric-value {
+            font-weight: 700;
+        }
+        .metric-value.positive {
+            color: var(--success-color);
+        }
+        .metric-value.negative {
+            color: var(--danger-color);
+        }
+        .deviation-chart {
+            height: 200px;
+            margin: 20px 0;
+            background: #F9FAFB;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            background: var(--info-color);
+            border-radius: 4px 4px 0 0;
+            transition: width 0.3s ease;
+        }
+        .chart-bar.positive {
+            background: var(--success-color);
+        }
+        .chart-bar.negative {
+            background: var(--danger-color);
+        }
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #6B7280;
+        }
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .photo-item {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .photo-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .photo-item img:hover {
+            transform: scale(1.05);
+        }
+        .photo-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+        .steps-timeline {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .timeline-step:last-child {
+            border-bottom: none;
+        }
+        .step-status {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--success-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+        .step-info {
+            flex: 1;
+        }
+        .step-name {
+            font-weight: 600;
+            color: #374151;
+        }
+        .step-time {
+            font-size: 0.85rem;
+            color: #6B7280;
+        }
+        .step-deviation {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .step-deviation.positive {
+            color: var(--success-color);
+        }
+        .step-deviation.negative {
+            color: var(--danger-color);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 16px;
+            flex-direction: column;
+        }
+        .loading-content {
+            background: linear-gradient(135deg, #FCD34D, #F59E0B);
+            padding: 32px;
+            border-radius: 20px;
+            text-align: center;
+            color: #1F2937;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 5px solid rgba(31,41,55,0.3);
+            border-top: 5px solid #1F2937;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        .loading-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .loading-message {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        #loadingStatus {
+            color: white;
+            font-weight: 600;
+            margin-top: 16px;
+            text-align: center;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            max-width: 90%;
+            text-align: center;
+            color: white;
+            animation: slideInDown 0.3s ease-out, slideOutUp 0.3s ease-in 4s forwards;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+        .no-results-text {
+            font-size: 1.2rem;
+            color: #6B7280;
+            font-weight: 600;
+        }
+        .back-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--secondary-color), #B91C1C);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            transition: all 0.2s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.5);
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        @keyframes slideInDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        @keyframes slideOutUp {
+            from { transform: translate(-50%, 0); opacity: 1; }
+            to { transform: translate(-50%, -100%); opacity: 0; }
+        }
+        @media (min-width: 768px) {
+            .date-selector {
+                grid-template-columns: 1fr 1fr auto;
+                align-items: end;
+            }
+            .search-btn {
+                width: auto;
+                min-width: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍💼 Dashboard Boss</h1>
+            <p>Contrôle et supervision des productions</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-title">🔍 Rechercher une Production</div>
+            <div class="date-selector">
+                <div class="date-input-group">
+                    <label for="searchDate">📅 Date de production</label>
+                    <input type="date" id="searchDate" class="date-input">
+                </div>
+                <div class="date-input-group">
+                    <label for="productionId">🆔 ID Production (optionnel)</label>
+                    <input type="text" id="productionId" class="date-input" placeholder="DC-20241201-1430-ABC">
+                </div>
+                <button class="search-btn" onclick="searchProduction()">
+                    🔍 Rechercher
+                </button>
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <!-- Les résultats s'afficheront ici -->
+        </div>
+    </div>
+
+    <button class="back-btn" onclick="window.location.href='Acceuil.html'">🏠</button>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-title">Recherche en cours...</div>
+            <div class="loading-message">Consultation de la base de données</div>
+        </div>
+        <div id="loadingStatus"></div>
+    </div>
+
+    <div class="modal" id="imageModal" onclick="closeModal()">
+        <img id="modalImage" src="" alt="Photo agrandie">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Définir la date d'aujourd'hui par défaut
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('searchDate').value = today;
+        });
+
+        async function searchProduction() {
+            const searchDate = document.getElementById('searchDate').value;
+            const productionId = document.getElementById('productionId').value.trim();
+
+            if (!searchDate) {
+                showNotification('⚠️ Veuillez sélectionner une date', '#F59E0B');
+                return;
+            }
+
+            showLoading('Recherche des productions...');
+
+            try {
+                const params = new URLSearchParams({
+                    date: searchDate
+                });
+                
+                if (productionId) {
+                    params.append('productionId', productionId);
+                }
+
+                const response = await fetch(`https://send20.netlify.app/.netlify/functions/get-production?${params}`);
+                const result = await response.json();
+
+                hideLoading();
+
+                if (response.ok) {
+                    if (result.productions && result.productions.length > 0) {
+                        displayResults(result.productions);
+                        showNotification(`✅ ${result.productions.length} production(s) trouvée(s)`, '#10B981');
+                    } else {
+                        displayNoResults();
+                        showNotification('ℹ️ Aucune production trouvée pour cette date', '#6B7280');
+                    }
+                } else {
+                    console.error('Erreur API:', result.error);
+                    showNotification('❌ Erreur lors de la recherche', '#DC2626');
+                    displayNoResults();
+                }
+            } catch (error) {
+                hideLoading();
+                console.error('Erreur réseau:', error);
+                showNotification('❌ Erreur de connexion à la base de données', '#DC2626');
+                displayNoResults();
+            }
+        }
+
+        function displayResults(productions) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+            
+            productions.forEach(production => {
+                const productionCard = createProductionCard(production);
+                container.appendChild(productionCard);
+            });
+            
+            container.style.display = 'block';
+        }
+
+        function createProductionCard(production) {
+            const card = document.createElement('div');
+            card.className = 'production-card';
+            
+            const startDate = new Date(production.startTime);
+            const endDate = production.endTime ? new Date(production.endTime) : null;
+            
+            card.innerHTML = `
+                <div class="production-header">
+                    <div class="company-name">🥛 LES DÉLICES DE CAPOUE</div>
+                    <div class="production-title">RAPPORT DE PRODUCTION LAITIÈRE</div>
+                    <div style="margin-top: 8px; color: #374151; font-weight: 600;">
+                        ${startDate.toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>📋 Informations Générales</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">ID Production</div>
+                            <div class="info-value">${production.productionId}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Quantité Lait</div>
+                            <div class="info-value">${production.milkQuantity} L</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Superviseur</div>
+                            <div class="info-value">${production.supervisor}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Producteur</div>
+                            <div class="info-value">${production.producer}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Heure Début</div>
+                            <div class="info-value">${startDate.toLocaleTimeString('fr-FR')}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Heure Fin</div>
+                            <div class="info-value">${endDate ? endDate.toLocaleTimeString('fr-FR') : 'En cours...'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Statut</div>
+                            <div class="info-value" style="color: ${production.status === 'completed' ? '#10B981' : '#F59E0B'}">
+                                ${production.status === 'completed' ? '✅ Terminé' : '⏳ En cours'}
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Incubation</div>
+                            <div class="info-value">${production.incubationHours}h</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${production.timeMetrics ? createTimeMetricsSection(production.timeMetrics) : ''}
+                ${production.weighingPhotos ? createWeighingPhotosSection(production.weighingPhotos) : ''}
+                ${production.photos ? createTemperaturePhotosSection(production.photos) : ''}
+                ${production.finalPhotos ? createFinalPhotosSection(production.finalPhotos) : ''}
+                ${production.steps ? createStepsTimelineSection(production.steps) : ''}
+            `;
+            
+            return card;
+        }
+
+        function createTimeMetricsSection(timeMetrics) {
+            const totalDeviationClass = timeMetrics.totalDeviation > 0 ? 'negative' : 'positive';
+            const efficiencyClass = timeMetrics.efficiency > 90 ? 'positive' : (timeMetrics.efficiency > 80 ? '' : 'negative');
+            
+            return `
+                <div class="section">
+                    <h3>⏱️ Analyse des Temps de Production</h3>
+                    <div class="time-metrics">
+                        <div class="metric-item">
+                            <span class="metric-label">Temps total attendu:</span>
+                            <span class="metric-value">${formatDuration(timeMetrics.totalExpectedTime)}</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Temps total réel:</span>
+                            <span class="metric-value">${formatDuration(timeMetrics.totalActualTime)}</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Écart total:</span>
+                            <span class="metric-value ${totalDeviationClass}">${timeMetrics.totalDeviation > 0 ? '+' : ''}${formatDuration(timeMetrics.totalDeviation)}</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Efficacité:</span>
+                            <span class="metric-value ${efficiencyClass}">${timeMetrics.efficiency}%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Plus grand écart:</span>
+                            <span class="metric-value ${timeMetrics.maxDeviation > 0 ? 'negative' : 'positive'}">${timeMetrics.maxDeviation > 0 ? '+' : ''}${formatDuration(timeMetrics.maxDeviation)}</span>
+                        </div>
+                    </div>
+                    ${createDeviationChart(timeMetrics.deviationSteps)}
+                </div>
+            `;
+        }
+
+        function createDeviationChart(deviationSteps) {
+            if (!deviationSteps || deviationSteps.length === 0) return '';
+            
+            // Trouver la valeur absolue maximale pour l'échelle
+            const maxDeviation = Math.max(...deviationSteps.map(step => Math.abs(step.deviation)));
+            const chartHeight = 200;
+            const barWidth = 40;
+            const spacing = 20;
+            
+            let chartHTML = `<div class="deviation-chart">`;
+            
+            deviationSteps.forEach((step, index) => {
+                const barHeight = Math.abs(step.deviation) / maxDeviation * (chartHeight - 40);
+                const barTop = chartHeight - barHeight - 20;
+                const barLeft = index * (barWidth + spacing) + 10;
+                const barClass = step.deviation > 0 ? 'negative' : 'positive';
+                
+                chartHTML += `
+                    <div class="chart-bar ${barClass}" 
+                         style="height: ${barHeight}px; width: ${barWidth}px; left: ${barLeft}px;"
+                         title="${step.step}: ${step.deviation > 0 ? '+' : ''}${formatDuration(step.deviation)}">
+                    </div>
+                `;
+            });
+            
+            chartHTML += `</div><div class="chart-labels">`;
+            
+            deviationSteps.forEach((step, index) => {
+                const labelLeft = index * (barWidth + spacing) + 10 + barWidth/2;
+                chartHTML += `<span style="position: absolute; left: ${labelLeft}px; transform: translateX(-50%);">${step.step.substring(0, 3)}</span>`;
+            });
+            
+            chartHTML += `</div>`;
+            
+            return chartHTML;
+        }
+
+        function createWeighingPhotosSection(weighingPhotos) {
+            const ingredientNames = {
+                'ingredient_0': 'Lait en Poudre',
+                'ingredient_1': 'Sucre Pré-Pasteurisation',
+                'ingredient_2': 'Sucre Post-Pasteurisation',
+                'ingredient_3': 'Sucre Vanillé',
+                'ingredient_4': 'Ferment'
+            };
+
+            const photosHtml = Object.entries(weighingPhotos).map(([key, photoData]) => `
+                <div class="photo-item">
+                    <img src="${photoData}" alt="${ingredientNames[key]}" onclick="openModal('${photoData}')">
+                    <div class="photo-label">${ingredientNames[key] || key}</div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="section">
+                    <h3>⚖️ Photos de Pesage</h3>
+                    <div class="photos-grid">${photosHtml}</div>
+                </div>
+            `;
+        }
+
+        function createTemperaturePhotosSection(photos) {
+            const tempNames = {
+                'heating': 'Chauffage 44°C',
+                'pasteurisation': 'Pasteurisation 90°C',
+                'refroidissement': 'Refroidissement 43°C'
+            };
+
+            const photosHtml = Object.entries(photos).map(([key, photoData]) => `
+                <div class="photo-item">
+                    <img src="${photoData}" alt="${tempNames[key]}" onclick="openModal('${photoData}')">
+                    <div class="photo-label">${tempNames[key] || key}</div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="section">
+                    <h3>🌡️ Photos Températures</h3>
+                    <div class="photos-grid">${photosHtml}</div>
+                </div>
+            `;
+        }
+
+        function createFinalPhotosSection(finalPhotos) {
+            const photosHtml = Object.entries(finalPhotos).map(([key, photoData], index) => `
+                <div class="photo-item">
+                    <img src="${photoData}" alt="Photo finale ${index + 1}" onclick="openModal('${photoData}')">
+                    <div class="photo-label">Photo Finale ${index + 1}</div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="section">
+                    <h3>🎯 Photos Finales du Produit</h3>
+                    <div class="photos-grid">${photosHtml}</div>
+                </div>
+            `;
+        }
+
+        function createStepsTimelineSection(steps) {
+            const stepNames = {
+                'weighing': 'Pesage des Ingrédients',
+                'heating': 'Chauffage à 44°C',
+                'reconstitution': 'Reconstitution du Lait',
+                'sucrage': 'Sucrage Pré-Pasteurisation',
+                'filtrage1': 'Premier Filtrage',
+                'filtrage2': 'Deuxième Filtrage',
+                'pasteurisation': 'Pasteurisation à 90°C',
+                'tamissage_post_pasteur': 'Tamissage Post-Pasteurisation',
+                'refroidissement': 'Refroidissement à 43°C',
+                'tamissage_post_refroid': 'Tamissage Post-Refroidissement',
+                'sucrage_post': 'Sucrage Post-Pasteurisation',
+                'ensemencement': 'Ensemencement',
+                'incubation': 'Incubation',
+                'supervisor_validation': 'Validation Superviseur'
+            };
+
+            const stepsHtml = steps.map(step => {
+                const completedTime = new Date(step.completedAt).toLocaleTimeString('fr-FR');
+                const deviationClass = step.timeDeviation > 0 ? 'negative' : 'positive';
+                const deviationSign = step.timeDeviation > 0 ? '+' : '';
+                
+                return `
+                    <div class="timeline-step">
+                        <div class="step-status">✓</div>
+                        <div class="step-info">
+                            <div class="step-name">${stepNames[step.stepId] || step.stepId}</div>
+                            <div class="step-time">Terminé à ${completedTime}</div>
+                            ${step.timeDeviation !== undefined ? `
+                                <div class="step-deviation ${deviationClass}">
+                                    Écart: ${deviationSign}${formatDuration(step.timeDeviation)}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="section">
+                    <h3>📋 Chronologie des Étapes</h3>
+                    <div class="steps-timeline">
+                        ${stepsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatDuration(seconds) {
+            if (seconds === 0) return '0s';
+            
+            const absSeconds = Math.abs(seconds);
+            const hours = Math.floor(absSeconds / 3600);
+            const minutes = Math.floor((absSeconds % 3600) / 60);
+            const secs = absSeconds % 60;
+            
+            let result = '';
+            if (hours > 0) result += `${hours}h `;
+            if (minutes > 0) result += `${minutes}m `;
+            if (secs > 0 || result === '') result += `${secs}s`;
+            
+            return result.trim();
+        }
+
+        function displayNoResults() {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">📊</div>
+                    <div class="no-results-text">Aucune production trouvée pour cette date</div>
+                </div>
+            `;
+            container.style.display = 'block';
+        }
+
+        function openModal(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageSrc;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        function showLoading(message = '') {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.getElementById('loadingStatus').textContent = message;
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showNotification(message, bgColor = '#3B82F6') {
+            const el = document.createElement('div');
+            el.className = 'notification';
+            el.style.background = bgColor;
+            el.innerHTML = message;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 4500);
+        }
+
+        // Permettre la recherche en appuyant sur Entrée
+        document.getElementById('searchDate').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchProduction();
+        });
+        document.getElementById('productionId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchProduction();
+        });
+
+        // Fermer le modal en appuyant sur Échap
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
